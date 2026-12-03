@@ -288,6 +288,92 @@
   margin: 2.6em 0;
 }
 
+/*
+ * Tables arrive from Markdown as a bare <table>, so until now the browser
+ * defaults were doing the styling: no padding, no dividers, and columns
+ * squeezed until a date broke across two lines. The header reads like the
+ * meta row; the first column is the key, set in mono, and never wraps.
+ */
+.sg-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.sg-prose th,
+.sg-prose td {
+  text-align: left;
+  vertical-align: top;
+  padding: 12px 18px 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.sg-prose th:last-child,
+.sg-prose td:last-child {
+  padding-right: 0;
+}
+
+.sg-prose th {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding-top: 0;
+  border-bottom-color: var(--edge);
+}
+
+.sg-prose td:first-child {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--white);
+  white-space: nowrap;
+}
+
+/*
+ * On a phone a two-column table (a key and a description) stacks into
+ * labelled blocks: the key becomes a small caption above its row and the
+ * header, which only repeated the obvious, goes. Anything wider keeps its
+ * grid and scrolls sideways instead, because stacking three or more columns
+ * loses which value is which.
+ */
+@media (max-width: 620px) {
+  .sg-prose table:has(tr > :nth-child(3)) {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .sg-prose table:not(:has(tr > :nth-child(3))) :is(thead, tbody, tr, td) {
+    display: block;
+  }
+
+  .sg-prose table:not(:has(tr > :nth-child(3))) thead {
+    display: none;
+  }
+
+  .sg-prose table:not(:has(tr > :nth-child(3))) tr {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sg-prose table:not(:has(tr > :nth-child(3))) td {
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .sg-prose table:not(:has(tr > :nth-child(3))) td:first-child {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--faint);
+    white-space: normal;
+    margin-bottom: 6px;
+  }
+}
+
 /* ---- code blocks --------------------------------------------------- */
 
 .sg-prose .fn-code {
