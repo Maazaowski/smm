@@ -1,7 +1,14 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 3100);
-const baseURL = `http://localhost:${PORT}`;
+
+/**
+ * Local `next dev` by default. Set PW_BASE_URL to run the same specs against a
+ * deployed site instead, e.g. PW_BASE_URL=https://www.maazaowski.com; no dev
+ * server is started in that case.
+ */
+const remoteURL = process.env.PW_BASE_URL;
+const baseURL = remoteURL ?? `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -32,12 +39,23 @@ export default defineConfig({
 
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    /**
+     * Phone width for the essay page only: the admin and project specs are
+     * desktop flows, and doubling them would double the Neon load for nothing.
+     */
+    {
+      name: "mobile",
+      testMatch: /blog-post.spec.ts/,
+      use: { ...devices["Pixel 7"] },
+    },
   ],
 
-  webServer: {
-    command: `npm run dev -- -p ${PORT}`,
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: remoteURL
+    ? undefined
+    : {
+        command: `npm run dev -- -p ${PORT}`,
+        url: baseURL,
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+      },
 });
